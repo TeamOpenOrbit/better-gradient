@@ -16,6 +16,15 @@ for(let i=0;i<argv.length;i++){
  values.set(key,argv[++i]);
 }
 const flag=(name,fallback)=>values.has(name)?values.get(name):fallback;
+function parseStopsArgument(value){
+ try{return JSON.parse(value)}catch{
+  // Windows PowerShell's legacy native-argument mode can strip JSON quotes.
+  const repaired=value
+   .replace(/([{,]\s*)([A-Za-z_$][\w$]*)(\s*:)/g,'$1"$2"$3')
+   .replace(/(:\s*)(#[\da-f]{6})(\s*[,}\]])/gi,'$1"$2"$3');
+  return JSON.parse(repaired);
+ }
+}
 function pretty(result){
  const shifts=result.change.stops.map(stop=>stop.percent);
  const averageShift=result.change.meanPercent;
@@ -44,7 +53,7 @@ function pretty(result){
 }
 try{
  let stops;const stopArg=flag('stops');
- if(stopArg!==undefined)stops=JSON.parse(stopArg);
+ if(stopArg!==undefined)stops=parseStopsArgument(stopArg);
  else if(positional.length===1&&positional[0].startsWith('['))stops=JSON.parse(positional[0]);
  else stops=positional;
  if(!Array.isArray(stops)||stops.length<2)throw new Error('Usage: bgradient <HEX...> [--stops JSON] [--score] [--optimize-positions]');
