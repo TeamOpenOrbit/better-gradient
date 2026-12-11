@@ -1,0 +1,26 @@
+{
+  "name": "better-gradient",
+  "version": "1.0.0",
+  "description": "Deterministic perceptual multi-stop gradient harmonization in OKLCH/OKLab",
+  "keywords": [
+    "gradient",
+    "oklch",
+    "color",
+    "harmonization"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "bin": {
+    "bgradient": "./cli.mjs"
+  },
+  "scripts": {
+    "test": "node --test",
+    "start": "node ./cli.mjs"
+  },
+  "dependencies": {
+    "culori": "^4.0.2"
+  }
+}
