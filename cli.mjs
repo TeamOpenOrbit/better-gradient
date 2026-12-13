@@ -1,9 +1,59 @@
 #!/usr/bin/env node
-import { harmonizeGradient, formatGradient, interpolateStops } from './gradient.mjs';
+import { harmonizeGradient, formatGradient } from './src/gradient.mjs';
+import { interpolateStops } from './src/color.mjs';
 const argv=process.argv.slice(2), values=new Map(), flags=new Set(), positional=[];
 if(argv.includes('--help')||argv.includes('-h')){
- console.log('Usage: bgradient <HEX...> [options]');
- console.log('Options: --stops JSON --score --top-ratio N --score-power N --background HEX --contrast N --strength N --optimize-positions --min-gap N --format json|hex|css --pretty-print --candidates --interpolation');
+ console.log(`Better Gradient — perceptual color-gradient harmonizer
+
+USAGE
+  bgradient <COLOR> <COLOR> [COLOR ...] [options]
+  bgradient --stops '<JSON stop array>' [options]
+
+START HERE
+  bgradient '#FF1755' '#893BFF'
+    Adjust two endpoint colors and print the full JSON result.
+
+  bgradient '#FF1755' '#FFDD00' '#893BFF' --format css
+    Adjust three colors and print a CSS linear-gradient declaration.
+
+INPUT COLORS
+  Pass 2 or more six-digit HEX colors as positional arguments. Stops are
+  evenly spaced by default. Use --stops when you need exact stop positions
+  or want to lock a color/position.
+
+  bgradient --stops '[{"position":0,"color":"#FF1755"},{"position":0.35,"color":"#FFDD00"},{"position":1,"color":"#893BFF"}]'
+
+ADJUSTMENT
+  --strength <0..1>          How far to apply candidate changes (default: 1).
+                              0 keeps input colors; 1 applies full adjustment.
+  --optimize-positions       Move unlocked stops to distribute color change.
+  --min-gap <0..1>           Minimum distance between stops when optimizing
+                              positions (default: 0.001).
+
+SCORING (off by default)
+  --score                    Rank candidates using the configured quality score.
+  --top-ratio <0..1>         Fraction of highest-ranked candidates to combine
+                              (default: 0.5; requires --score).
+  --score-power <number>     How strongly higher scores affect the result
+                              (default: 3; requires --score).
+  --background <HEX>         Background used for contrast evaluation
+                              (default: #313338).
+  --contrast <1..21>         Target WCAG contrast ratio (default: 4.5).
+                              Contrast affects scoring when --score is enabled.
+
+OUTPUT
+  --format json|css|hex      Output format (default: json).
+  --pretty-print             Human-readable comparison; only with JSON output.
+  --candidates               Include all 106 candidates in JSON output.
+  --interpolation            Include sampled colors along the final gradient.
+
+EXAMPLES
+  bgradient '#FF1755' '#893BFF' --strength 0.5
+  bgradient '#FF1755' '#893BFF' --score --background '#FFFFFF' --contrast 4.5
+  bgradient '#FF1755' '#893BFF' --format hex
+  bgradient --stops '[{"position":0,"color":"#FF1755"},{"position":0.35,"color":"#FFDD00"},{"position":1,"color":"#893BFF"}]' --score --pretty-print
+
+Run bgradient --help for this guide. Colors must be HEX values such as #A1B2C3.`);
  process.exit(0);
 }
 for(let i=0;i<argv.length;i++){
